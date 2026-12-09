@@ -29,7 +29,7 @@ def valid(text):
         return False
     if "\n" in text or "\r" in text:
         return False
-    if any(ord(ch) < 0x20 and ch not in ("\t",) for ch in text):
+    if any((ord(ch) < 0x20 and ch != "\t") or ord(ch) == 0x7F for ch in text):
         return False
     try:
         text.encode("utf-8")
@@ -72,6 +72,7 @@ def self_test():
         ("trailing ", False),              # trailing space
         (" leading", False),               # leading space
         ("tab\tinside", True),             # tab is allowed
+        ("del\x7fchar", False),             # DEL is a control char
         ("emoji \U0001f600 ok", True),     # non-ASCII UTF-8
         (LINE, True),                      # the entry itself
         ("a" * 139 + ".", True),           # 140 incl. punctuation
